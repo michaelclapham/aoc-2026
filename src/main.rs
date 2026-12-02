@@ -36,11 +36,12 @@ fn main() -> io::Result<()> {
     } else {
         "input"
     };
-    let input_file = format!("{input_folder}/day{day}_part{part}.txt");
+    let input_file = format!("{input_folder}/day{day}.txt");
     let lines = read_lines(&input_file)?;
 
     let result = match (day, part) {
         (1, 1) => day1::day1_part1(&lines),
+        (1, 2) => day1::day1_part2(&lines),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,

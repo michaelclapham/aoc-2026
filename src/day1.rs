@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-pub fn day1_part1(input_lines: &[String]) -> i64 {
+fn get_number_occurances(input_lines: &[String]) -> Vec<(i64, usize, usize)> {
     let input_numbers: Result<Vec<i64>, _> =        input_lines
         .iter()
         .map(|line| line.parse::<i64>())
@@ -25,9 +25,26 @@ pub fn day1_part1(input_lines: &[String]) -> i64 {
             .then_with(|| a.2.cmp(&b.2))
     });
 
+    return entries;
+}
+
+pub fn day1_part1(input_lines: &[String]) -> i64 {
+    let entries = get_number_occurances(input_lines);
+
     entries
         .iter()
         .take(3)
+        .map(|&(num, _, _)| num)
+        .product()
+}
+
+pub fn day1_part2(input_lines: &[String]) -> i64 {
+    let entries = get_number_occurances(input_lines);
+
+    let last_three: &[(i64, usize, usize)] = &entries[entries.len().saturating_sub(3)..];
+
+    last_three
+        .iter()
         .map(|&(num, _, _)| num)
         .product()
 }
