@@ -1,0 +1,55 @@
+use std::{env, fs, io};
+
+mod day1;
+
+fn read_lines(file_name: &str) -> io::Result<Vec<String>> {
+    let contents = fs::read_to_string(file_name)?;
+    Ok(contents
+        .split('\n')
+        .map(str::to_owned)
+        .filter(|line| !line.is_empty())
+        .collect()
+    )
+}
+
+fn main() -> io::Result<()> {
+    let mut args = env::args().skip(1);
+
+    let day: u32 = args
+        .next()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "Usage: program <day> <part>"))?
+        .parse()
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "Day must be a number"))?;
+
+    let part: u32 = args
+        .next()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "Usage: program <day> <part>"))?
+        .parse()
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "Part must be a number"))?;
+
+    let is_sample: bool = args.next().is_some_and(|arg| arg == "true");
+
+    println!("Advent of Code. Running Day {} Part {} use sample input? = {}", day, part, is_sample);
+    
+    let input_folder = if is_sample {
+        "sample_input"
+    } else {
+        "input"
+    };
+    let input_file = format!("{input_folder}/day{day}_part{part}.txt");
+    let lines = read_lines(&input_file)?;
+
+    let result = match (day, part) {
+        (1, 1) => day1::day1_part1(&lines),
+        _ => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("No solution for day {day}, part {part}"),
+            ));
+        }
+    };
+
+    println!("Result is: {}", result);
+
+    Ok(())
+}
