@@ -43,7 +43,8 @@ fn main() -> io::Result<()> {
     let result = match (day, part) {
         (1, 1) => day1::day1_part1(&lines),
         (1, 2) => day1::day1_part2(&lines),
-        (2, 1) => day2::day2_part1(&lines),
+        (2, 1) => day2::day2_part1(&lines[0]),
+        (2, 2) => day2::day2_part2(&lines[0]),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
