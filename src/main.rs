@@ -1,6 +1,7 @@
 use std::{env, fs, io};
 
 mod day1;
+mod day2;
 
 fn read_lines(file_name: &str) -> io::Result<Vec<String>> {
     let contents = fs::read_to_string(file_name)?;
@@ -42,6 +43,7 @@ fn main() -> io::Result<()> {
     let result = match (day, part) {
         (1, 1) => day1::day1_part1(&lines),
         (1, 2) => day1::day1_part2(&lines),
+        (2, 1) => day2::day2_part1(&lines),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
