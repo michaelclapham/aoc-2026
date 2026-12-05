@@ -4,6 +4,7 @@ mod day1;
 mod day2;
 mod day3;
 mod day4;
+mod day5;
 
 fn read_lines(file_name: &str) -> io::Result<Vec<String>> {
     let contents = fs::read_to_string(file_name)?;
@@ -51,6 +52,7 @@ fn main() -> io::Result<()> {
         (3, 2) => day3::day3_part2(&lines),
         (4, 1) => day4::day4_part1(&lines),
         (4, 2) => day4::day4_part2(&lines),
+        (5, 1) => day5::day5_part1(&lines[0]),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
