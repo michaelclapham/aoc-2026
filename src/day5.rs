@@ -31,6 +31,44 @@ pub fn day5_part1(input: &str) -> i64 {
     return unique_outputs.iter().sum();
 }
 
+fn compute_outputs_recursive(
+    instructions: &[String],
+    acc: i64,
+    visited: &mut BTreeSet<i64>,
+) {
+    if !visited.insert(acc) {
+        return;
+    }
+
+    for instruction in instructions {
+        let computed_result = compute(acc, instruction);
+
+        // If next accumulator would be over 4 digits, keep the number th esame
+        let next_acc = if computed_result > 9999 {
+            acc
+        } else {
+            computed_result
+        };
+
+        compute_outputs_recursive(instructions, next_acc, visited);
+    }
+}
+
+pub fn day5_part2(input: &str) -> i64 {
+    let instructions: Vec<String> = input
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect();
+
+    println!("There are {} instructions", instructions.len());
+
+    let mut unique_outputs = BTreeSet::new();
+    compute_outputs_recursive(&instructions, 0, &mut unique_outputs);
+
+    unique_outputs.iter().sum()
+}
+
+
 fn compute(acc: i64, instructon: &str) -> i64 {
     match instructon {
         "[/3]" => acc / 3,

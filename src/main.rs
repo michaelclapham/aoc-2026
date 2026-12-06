@@ -53,6 +53,7 @@ fn main() -> io::Result<()> {
         (4, 1) => day4::day4_part1(&lines),
         (4, 2) => day4::day4_part2(&lines),
         (5, 1) => day5::day5_part1(&lines[0]),
+        (5, 2) => day5::day5_part2(&lines[0]),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
