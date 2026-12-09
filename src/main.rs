@@ -6,6 +6,7 @@ mod day3;
 mod day4;
 mod day5;
 mod day6;
+mod day7;
 
 fn read_lines(file_name: &str) -> io::Result<Vec<String>> {
     let contents = fs::read_to_string(file_name)?;
@@ -44,18 +45,19 @@ fn main() -> io::Result<()> {
     let input_file = format!("{input_folder}/day{day}.txt");
     let lines = read_lines(&input_file)?;
 
-    let result = match (day, part) {
-        (1, 1) => day1::day1_part1(&lines),
-        (1, 2) => day1::day1_part2(&lines),
-        (2, 1) => day2::day2_part1(&lines[0]),
-        (2, 2) => day2::day2_part2(&lines[0]),
-        (3, 1) => day3::day3_part1(&lines),
-        (3, 2) => day3::day3_part2(&lines),
-        (4, 1) => day4::day4_part1(&lines),
-        (4, 2) => day4::day4_part2(&lines),
-        (5, 1) => day5::day5_part1(&lines[0]),
-        (5, 2) => day5::day5_part2(&lines[0]),
-        (6, 1) => day6::day6_part1(&lines),
+    let result: String = match (day, part) {
+        (1, 1) => day1::day1_part1(&lines).to_string(),
+        (1, 2) => day1::day1_part2(&lines).to_string(),
+        (2, 1) => day2::day2_part1(&lines[0]).to_string(),
+        (2, 2) => day2::day2_part2(&lines[0]).to_string(),
+        (3, 1) => day3::day3_part1(&lines).to_string(),
+        (3, 2) => day3::day3_part2(&lines).to_string(),
+        (4, 1) => day4::day4_part1(&lines).to_string(),
+        (4, 2) => day4::day4_part2(&lines).to_string(),
+        (5, 1) => day5::day5_part1(&lines[0]).to_string(),
+        (5, 2) => day5::day5_part2(&lines[0]).to_string(),
+        (6, 1) => day6::day6_part1(&lines).to_string(),
+        (7, 1) => day7::day7_part1(&lines).to_string(),
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
