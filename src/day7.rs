@@ -100,17 +100,6 @@ enum Instruction {
     },
 }
 
-impl Instruction {
-    fn name(&self) -> String {
-        match &self {
-            Instruction::Unknown => "unknown".to_owned(),
-            Instruction::At { name, x: _, y: _ } => name.to_owned(),
-            Instruction::OffsetFrom { name, dx: _, dy: _, reference: _ } => name.to_owned(),
-            Instruction::Between { name, first: _, second: _ } => name.to_owned(),
-        }
-    }
-}
-
 fn parse(line: &str) -> Instruction {
     let Some((name, desc)) = line.split_once(" is ") else {
         return Instruction::Unknown;
