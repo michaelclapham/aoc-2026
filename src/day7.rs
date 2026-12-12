@@ -17,20 +17,53 @@ fn parse_and_solve(input_lines: &[String], location: &str) -> String {
 
     let instructions: Vec<Instruction> = input_lines
         .iter()
-        .map(parse)
+        .map(|line| parse(line))
         .collect();
 
-    let constants: HashMap<String, (Int, Int)> = instructions
+    let mut constants: HashMap<String, (Int, Int)> = HashMap::new();
+    instructions
         .iter()
-        .map(|instruction| {
-            let name = instruction.name().to_string();
-            let pair = (
-                Int::fresh_const(&format!("{name}_x")),
-                Int::fresh_const(&format!("{name}_y")),
-            );
-            (name, pair)
-        })
-        .collect();
+        .for_each(|instruction| {
+            match instruction {
+                Instruction::Unknown => println!("Unknown instructon"),
+                Instruction::At { name, x, y } => {
+                    let pair = (
+                        Int::fresh_const(&format!("{name}_x")),
+                        Int::fresh_const(&format!("{name}_y")),
+                    );
+                    constants.insert(name.to_string(), pair);
+                },
+                Instruction::OffsetFrom { name, dx, dy, reference } => {
+                    let pair = (
+                        Int::fresh_const(&format!("{name}_x")),
+                        Int::fresh_const(&format!("{name}_y")),
+                    );
+                    constants.insert(name.to_string(), pair);
+                    let pair2 = (
+                        Int::fresh_const(&format!("{reference}_x")),
+                        Int::fresh_const(&format!("{reference}_y")),
+                    );
+                    constants.insert(reference.to_string(), pair2);
+                },
+                Instruction::Between { name, first, second } => {
+                    let pair = (
+                        Int::fresh_const(&format!("{name}_x")),
+                        Int::fresh_const(&format!("{name}_y")),
+                    );
+                    constants.insert(name.to_string(), pair);
+                    let pair2 = (
+                        Int::fresh_const(&format!("{first}_x")),
+                        Int::fresh_const(&format!("{first}_y")),
+                    );
+                    constants.insert(first.to_string(), pair2);
+                    let pair3 = (
+                        Int::fresh_const(&format!("{second}_x")),
+                        Int::fresh_const(&format!("{second}_y")),
+                    );
+                    constants.insert(second.to_string(), pair3);
+                },
+            }
+        });
 
     for instruction in instructions {
         match instruction {
@@ -104,13 +137,16 @@ impl Instruction {
     }
 }
 
-fn parse(line: &String) -> Instruction {
-    let (name, desc) = line
-            .split_once(" is ").unwrap();
-    return match desc.chars().next().unwrap() {
-        '+' | '-' => parse_offset_from_instruction(name, desc),
-        'b' => parse_between_instruction(name, desc),
-        'a' => parse_at_instruction(name, desc),
+fn parse(line: &str) -> Instruction {
+    let Some((name, desc)) = line.split_once(" is ") else {
+        return Instruction::Unknown;
+    };
+    let desc = desc.trim();
+
+    match desc.chars().next() {
+        Some('+' | '-') => parse_offset_from_instruction(name.trim(), desc),
+        Some('b') => parse_between_instruction(name.trim(), desc),
+        Some('a') => parse_at_instruction(name.trim(), desc),
         _ => Instruction::Unknown,
     }
 }
@@ -120,31 +156,30 @@ fn parse_offset_from_instruction(name: &str, desc: &str) -> Instruction {
     let (x, y) = points_str.split_once(",").unwrap();
     return Instruction::OffsetFrom {
         name: name.to_owned(),
-        dx: x.parse().unwrap(),
-        dy: y.parse().unwrap(),
+        dx: x.trim().parse().unwrap(),
+        dy: y.trim().parse().unwrap(),
         reference: from_location.to_owned()
     }
 }
 
 fn parse_between_instruction(name: &str, desc: &str) -> Instruction {
-    let (location_a, location_b) = desc.split_once(" and ").unwrap();
-    return Instruction::Between {
+    let locations = desc.strip_prefix("between ").unwrap().trim();
+    let (first, second) = locations.split_once(" and ").unwrap();
+
+    Instruction::Between {
         name: name.to_owned(),
-        first: location_a.to_owned(),
-        second: location_b.to_owned()
-    };
+        first: first.trim().to_owned(),
+        second: second.trim().to_owned(),
+    }
 }
 
 fn parse_at_instruction(name: &str, desc: &str) -> Instruction {
-    let (x_str, y_str) = desc
-        .split_once(" at ")
-        .unwrap()
-        .1
-        .split_once(",")
-        .unwrap();
-    return Instruction::At {
+    let coordinates = desc.strip_prefix("at ").unwrap().trim();
+    let (x_str, y_str) = coordinates.split_once(',').unwrap();
+
+    Instruction::At {
         name: name.to_owned(),
-        x: x_str.parse().unwrap(),
-        y: y_str.parse().unwrap(),
-    };
+        x: x_str.trim().parse().unwrap(),
+        y: y_str.trim().parse().unwrap(),
+    }
 }
