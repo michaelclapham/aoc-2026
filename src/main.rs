@@ -7,6 +7,8 @@ mod day4;
 mod day5;
 mod day6;
 mod day7;
+// mod day7part1;
+// mod day7part2;
 mod day11;
 
 fn read_lines(file_name: &str) -> io::Result<Vec<String>> {
@@ -58,7 +60,8 @@ fn main() -> io::Result<()> {
         (5, 1) => day5::day5_part1(&lines[0]).to_string(),
         (5, 2) => day5::day5_part2(&lines[0]).to_string(),
         (6, 1) => day6::day6_part1(&lines).to_string(),
-        (7, 1) => format!("{:?}", day7::day7_part1(&lines)),
+        (7, 1) => day7::day7_part1(&lines).to_string(),
+        (7, 2) => day7::day7_part2(&lines).to_string(),
         (11, 1) => day11::day11_part1(&lines).to_string(),
         _ => {
             return Err(io::Error::new(
