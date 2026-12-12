@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::ops::Add;
 
-use z3::ast::{Ast, Int, Real};
-use z3::{Config, Context, SatResult, Solver};
+use z3::ast::{Int, Real};
+use z3::{SatResult, Solver};
 
 pub fn day7_part1(input_lines: &[String]) -> String {
     return parse_and_solve(input_lines, "SHOVEL");
@@ -12,97 +12,71 @@ pub fn day7_part2(input_lines: &[String]) -> String {
     return parse_and_solve(input_lines, "X");
 }
 
+fn get_or_insert<'a>(
+    constants: &'a mut HashMap<String, (Real, Real)>,
+    name: &str,
+) -> &'a (Real, Real) {
+    constants.entry(name.to_string()).or_insert_with(|| {
+        (
+            Real::fresh_const(&format!("{name}_x")),
+            Real::fresh_const(&format!("{name}_y")),
+        )
+    })
+}
+
 fn parse_and_solve(input_lines: &[String], location: &str) -> String {
     let solver = Solver::new();
+    let mut constants: HashMap<String, (Real, Real)> = HashMap::new();
 
-    let instructions: Vec<Instruction> = input_lines
-        .iter()
-        .map(|line| parse(line))
-        .collect();
+    for line in input_lines {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
 
-    let mut constants: HashMap<String, (Int, Int)> = HashMap::new();
-    instructions
-        .iter()
-        .for_each(|instruction| {
-            match instruction {
-                Instruction::Unknown => println!("Unknown instructon"),
-                Instruction::At { name, x, y } => {
-                    let pair = (
-                        Int::fresh_const(&format!("{name}_x")),
-                        Int::fresh_const(&format!("{name}_y")),
-                    );
-                    constants.insert(name.to_string(), pair);
-                },
-                Instruction::OffsetFrom { name, dx, dy, reference } => {
-                    let pair = (
-                        Int::fresh_const(&format!("{name}_x")),
-                        Int::fresh_const(&format!("{name}_y")),
-                    );
-                    constants.insert(name.to_string(), pair);
-                    let pair2 = (
-                        Int::fresh_const(&format!("{reference}_x")),
-                        Int::fresh_const(&format!("{reference}_y")),
-                    );
-                    constants.insert(reference.to_string(), pair2);
-                },
-                Instruction::Between { name, first, second } => {
-                    let pair = (
-                        Int::fresh_const(&format!("{name}_x")),
-                        Int::fresh_const(&format!("{name}_y")),
-                    );
-                    constants.insert(name.to_string(), pair);
-                    let pair2 = (
-                        Int::fresh_const(&format!("{first}_x")),
-                        Int::fresh_const(&format!("{first}_y")),
-                    );
-                    constants.insert(first.to_string(), pair2);
-                    let pair3 = (
-                        Int::fresh_const(&format!("{second}_x")),
-                        Int::fresh_const(&format!("{second}_y")),
-                    );
-                    constants.insert(second.to_string(), pair3);
-                },
+        match parse(line) {
+            Instruction::Unknown => {
+                eprintln!("Unknown instruction: {line}");
             }
-        });
-
-    for instruction in instructions {
-        match instruction {
-            Instruction::Unknown => println!("Unknown instruction..."),
             Instruction::At { name, x, y } => {
-                solver.assert(constants.get(&name).unwrap().0.eq(x));
-                solver.assert(constants.get(&name).unwrap().1.eq(y));
-            },
+                let (at_x, at_y) = get_or_insert(&mut constants, &name);
+                solver.assert(at_x.eq(Real::from_int(&Int::from_i64(x))));
+                solver.assert(at_y.eq(Real::from_int(&Int::from_i64(y))));
+            }
             Instruction::OffsetFrom { name, dx, dy, reference } => {
-                let current_x_var = &constants.get(&name).unwrap().0;
-                let current_y_var = &constants.get(&name).unwrap().1;
-                let other_x_var = &constants.get(&reference).unwrap().0;
-                let other_y_var = &constants.get(&reference).unwrap().1;
-                solver.assert(current_x_var.eq(other_x_var.add(dx)));
-                solver.assert(current_y_var.eq(other_y_var.add(dy)));
-            },
+                let (from_x, from_y) = get_or_insert(&mut constants, &name).clone();
+                let (to_x, to_y) = get_or_insert(&mut constants, &reference).clone();
+                solver.assert(from_x.eq(to_x.add(Real::from_int(&Int::from_i64(dx)))));
+                solver.assert(from_y.eq(to_y.add(Real::from_int(&Int::from_i64(dy)))));
+            }
             Instruction::Between { name, first, second } => {
-                let current_x_var = &constants.get(&name).unwrap().0;
-                let current_y_var = &constants.get(&name).unwrap().1;
-                let first_x_var = &constants.get(&first).unwrap().0;
-                let first_y_var = &constants.get(&first).unwrap().1;
-                let second_x_var = &constants.get(&second).unwrap().0;
-                let second_y_var = &constants.get(&second).unwrap().1;
-                solver.assert(current_x_var.eq(first_x_var.add(second_x_var).div(2)));
-                solver.assert(current_y_var.eq(first_y_var.add(second_y_var).div(2)));
-            },
+                let (mid_x, mid_y) = get_or_insert(&mut constants, &name).clone();
+                let (fx, fy) = get_or_insert(&mut constants, &first).clone();
+                let (sx, sy) = get_or_insert(&mut constants, &second).clone();
+
+                // Exact midpoint constraint (avoids Euclidean integer division truncation)
+                solver.assert((mid_x * Real::from_int(&Int::from_i64(2))).eq(fx + sx));
+                solver.assert((mid_y * Real::from_int(&Int::from_i64(2))).eq(fy + sy));
+            }
         }
     }
 
-    let tuple_to_solve = constants.get(location).unwrap();
+    let Some((result_x, result_y)) = constants.get(location) else {
+        return format!("Location '{location}' not found in input");
+    };
 
-    let solution = solver.solutions([&tuple_to_solve.0, &tuple_to_solve.1], false) 
-        .map(|s| s.iter().map(Int::as_i64).map(Option::unwrap).collect::<Vec<i64>>())
-        .next(); // There should only be one solution for our input 
-
-    return match solution {
-        Some(sol) => format!("{},{}", sol[0], sol[1]),
-        None => format!("No solution found")
+    if solver.check() == SatResult::Sat {
+        if let Some(model) = solver.get_model() {
+            if let (Some(x), Some(y)) = (
+                model.eval(result_x, true),
+                model.eval(result_y, true),
+            ) {
+                return format!("{x},{y}");
+            }
+        }
     }
+
+    "No solution found".to_string()
 }
 
 #[derive(Debug, PartialEq, Eq)]
